@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turnier">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#0c111d">
+<title>Turnier-Anzeige</title>
+<style>
+:root{--bg:#0c111d;--card:#161b26;--card2:#1b2130;--text:#f5f5f6;--muted:#94969c;--line:#262c3a;--accent:#f97066;--accent-2:#d92d20;--ok:#47cd89;--ok-soft:#0f2a1d;--water:#0ea5e9;--water-deep:#0369a1}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d2433 0%,var(--bg) 60%);color:var(--text);font:clamp(16px,1.9vw,34px)/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:1em;padding:.8em 1.4em;border-bottom:1px solid var(--line);background:rgba(7,10,18,.6)}
+.logo{width:2.4em;height:2.4em;border-radius:.6em;background:linear-gradient(135deg,var(--accent-2),#7a271a);display:grid;place-items:center;font-size:1.2em;flex:none}
+h1{margin:0;font-size:1.6em;letter-spacing:-.01em;line-height:1.1}
+.sub{color:var(--muted);font-size:.85em}
+.stats{margin-left:auto;display:flex;gap:.5em;flex-wrap:wrap;justify-content:flex-end}
+.stats span{background:rgba(255,255,255,.06);border-radius:99px;padding:.2em .8em;color:var(--muted);font-size:.85em}
+.stats b{color:var(--text)}
+main{position:absolute;top:var(--hh,5.2em);left:0;right:0;bottom:2.2em;padding:1.1em 1.4em;overflow:hidden}
+footer{position:absolute;left:0;right:0;bottom:0;height:2.2em;display:flex;align-items:center;justify-content:space-between;padding:0 1.4em;color:var(--muted);font-size:.75em;border-top:1px solid var(--line)}
+.view{position:absolute;inset:1.1em 1.4em;opacity:0;transition:opacity .6s;pointer-events:none;display:flex;flex-direction:column;gap:1em;overflow:hidden}
+.view.on{opacity:1;pointer-events:auto}
+h2{margin:0 0 .5em;font-size:.8em;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.8em}
+.m{background:var(--card);border:1px solid var(--line);border-radius:.8em;padding:.8em .9em}
+.m h3{margin:0 0 .5em;font-size:1.05em;display:flex;justify-content:space-between;align-items:center}
+.m.free{border:2px dashed var(--ok);background:var(--ok-soft);color:var(--ok)}
+.m.free .big{font-size:1.4em;font-weight:800}
+.pl{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.5em;padding:.35em .5em;border-radius:.5em;margin-bottom:.2em;font-size:1.05em}
+.cls{display:inline-block;min-width:1.5em;text-align:center;padding:0 .35em;border-radius:.35em;font-weight:700;font-size:.75em;margin-right:.3em}
+.cls-A{background:#55160c;color:#fda29b}.cls-B{background:#4e1d09;color:#fec84b}.cls-C{background:#053321;color:#75e0a7}
+.kr{display:inline-flex;gap:.22em;align-items:center;flex:none}
+.kr i{width:.6em;height:.6em;border-radius:50%;background:var(--accent);display:inline-block}
+.kr i.lost{background:var(--line)} .kr i.sw{background:var(--water)} .kr i.sw.lost{background:var(--line)}
+.queue{display:flex;flex-wrap:wrap;gap:.4em}
+.qp{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:.5em;padding:.25em .7em}
+.qp b{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4em;height:100%}
+.cols>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:1em}
+.cols .grid{grid-template-columns:repeat(auto-fill,minmax(11em,1fr))}
+table{width:100%;border-collapse:collapse}
+td{padding:.35em .5em;border-bottom:1px solid var(--line)}
+td.pos{width:2.6em;font-weight:800;color:var(--muted)}
+tr.win td{color:var(--ok);font-weight:700}
+tr.out td{color:var(--muted)}
+.rk{column-count:var(--cols,1);column-gap:1.4em}
+.rk table{break-inside:auto}
+.rk tr{break-inside:avoid}
+.tag{display:inline-block;padding:.05em .6em;border-radius:99px;font-size:.75em;font-weight:700;background:rgba(255,255,255,.08);color:var(--muted)}
+.tag.out{background:#2c1715;color:var(--accent)} .tag.win{background:var(--ok-soft);color:var(--ok)}
+.qr{display:flex;align-items:center;justify-content:center;gap:3em;height:100%}
+.qr .box{background:#fff;padding:1em;border-radius:1em}
+.qr .box svg{display:block;width:min(52vh,38vw);height:min(52vh,38vw)}
+.qr ol{font-size:1.5em;line-height:1.8;margin:0;padding-left:1.2em}
+.qr .big{font-size:2.2em;font-weight:800;margin-bottom:.4em}
+.qr .url{font:600 1em ui-monospace,Menlo,monospace;color:var(--muted);margin-top:1em}
+.ticker div{padding:.3em 0;border-bottom:1px solid var(--line);font-size:.9em}
+.winner{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+.winner .cup{font-size:7em;animation:float 3s ease-in-out infinite}
+.winner .name{font-size:4em;font-weight:900}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+.center .big{font-size:2.6em;font-weight:800}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* Schwimmbecken */
+.swimming{position:relative;isolation:isolate;overflow:hidden}
+.pool{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;background:linear-gradient(180deg,rgba(12,74,110,.35),rgba(3,105,161,.5) 60%,rgba(2,132,199,.6))}
+.pool .w{position:absolute;left:0;width:200%;height:.8em;background-repeat:repeat-x;background-size:3.4em .8em}
+.pool .w1{bottom:0;opacity:.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' preserveAspectRatio='none' viewBox='0 0 60 14'%3E%3Cpath d='M0 7 Q15 0 30 7 T60 7 V14 H0Z' fill='%230ea5e9'/%3E%3C/svg%3E");animation:wave 4s linear infinite}
+.pool .w2{bottom:-.15em;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' preserveAspectRatio='none' viewBox='0 0 60 14'%3E%3Cpath d='M0 7 Q15 14 30 7 T60 7 V14 H0Z' fill='%23075985'/%3E%3C/svg%3E");animation:wave 6s linear infinite reverse}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-3.4em)}}
+.pool .swimmer{position:absolute;bottom:.05em;font-size:.95em;line-height:1;animation:lap 9s ease-in-out infinite}
+.pool .swimmer span{display:inline-block;animation:stroke .9s ease-in-out infinite}
+@keyframes lap{0%{left:calc(100% - 1.5em);transform:scaleX(1)}46%{left:.3em;transform:scaleX(1)}50%{left:.3em;transform:scaleX(-1)}96%{left:calc(100% - 1.5em);transform:scaleX(-1)}100%{left:calc(100% - 1.5em);transform:scaleX(1)}}
+@keyframes stroke{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-.12em) rotate(5deg)}}
+.pool .bub{position:absolute;bottom:.1em;width:.3em;height:.3em;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.3);animation:bubble 3.2s ease-in infinite;opacity:0}
+.pool .b1{left:22%;animation-delay:.2s}.pool .b2{left:48%;animation-delay:1.3s}.pool .b3{left:71%;animation-delay:2.2s}.pool .b4{left:88%;animation-delay:.8s}
+@keyframes bubble{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-2em) scale(1.15);opacity:0}}
+.swim-badge{display:inline-flex;align-items:center;gap:.25em;margin-left:.4em;padding:0 .55em;border-radius:99px;background:var(--water);color:#fff;font-size:.65em;font-weight:800;vertical-align:.15em}
+.swim-badge::before{content:"";width:.4em;height:.4em;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;pointer-events:none;background:rgba(12,17,29,.45);animation:fade 4.2s ease forwards}
+.splash-in{background:linear-gradient(180deg,#38bdf8,#1d4ed8);color:#fff;border-radius:1em;padding:1em 2.4em;text-align:center;font-size:2.6em;font-weight:800;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.splash-in small{display:block;font-size:.55em;font-weight:600;opacity:.9}
+.splash .sw{font-size:1.8em;animation:swim 2s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translateX(-1em) rotate(-8deg)}50%{transform:translateX(1em) rotate(8deg)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+.offline{position:fixed;top:0;left:0;right:0;background:#b54708;color:#fff;text-align:center;padding:.3em;font-size:.8em;display:none;z-index:60}
+#tapfs{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(7,10,18,.88);cursor:pointer;text-align:center}
+#tapfs.on{display:flex}
+#tapfs .in{background:var(--card);border:1px solid var(--line);border-radius:1em;padding:1.4em 2.2em;max-width:80vw;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#tapfs .hand{font-size:3.4em;animation:tap 1.4s ease-in-out infinite}
+#tapfs .t{font-size:1.7em;font-weight:800;margin:.2em 0}
+#tapfs .s{color:var(--muted);font-size:.95em}
+@keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(.2em) scale(.92)}}
+body.isfs{cursor:none}
+.fs{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4em;padding:.1em .6em;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="offline" id="offline">Keine Verbindung zum Turnier-Rechner – versuche es weiter …</div>
+<header id="hdr"><div class="logo">🎯</div><div><h1 id="title">Turnier</h1><div class="sub" id="sub"></div></div><div class="stats" id="stats"></div></header>
+<main id="main">
+  <div class="view" id="v-machines"></div>
+  <div class="view" id="v-ranking"></div>
+  <div class="view" id="v-split"></div>
+  <div class="view" id="v-qr"></div>
+</main>
+<div id="tapfs"><div class="in"><div class="hand">👆</div><div class="t" id="tapT">Einmal antippen für Vollbild</div><div class="s" id="tapS">Die Anzeige füllt dann den ganzen Bildschirm.</div></div></div>
+<footer><span id="me">verbinde …</span><span><button class="fs" id="fs">⛶ Vollbild</button></span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let id=localStorage.getItem("kt-screen-id");
+if(!id||!/^[a-z0-9]{12,32}$/.test(id)){ id=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join("")+Date.now().toString(36); localStorage.setItem("kt-screen-id",id); }
+let D=null, scr={view:"auto",name:""}, join="", joinUrl="", lastV=0, seenLog=null, autoIdx=0, autoTimer=0;
+const POOL='<span class="pool"><i class="w w1"></i><i class="w w2"></i><span class="swimmer"><span>🏊</span></span><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i><i class="bub b4"></i></span>';
+const P=pid=>D&&D.players.find(p=>p.id===pid);
+const swimming=p=>p&&p.swim&&p.k>0;
+const cls=p=>`<span class="cls cls-${p.cls}">${p.cls}</span>`;
+function dots(p){
+  if(p.swim) return `<span class="kr">${Array.from({length:p.start},()=>'<i class="lost"></i>').join("")}&nbsp;${Array.from({length:p.swimStart||1},(_,i)=>`<i class="sw ${i<p.k?"":"lost"}"></i>`).join("")}</span>`;
+  return `<span class="kr">${Array.from({length:p.start},(_,i)=>`<i class="${i<p.k?"":"lost"}"></i>`).join("")}</span>`;
+}
+const lives=p=>p.k+(p.swim?0:D.swimK);
+const badge=p=>swimming(p)?'<span class="swim-badge">schwimmt</span>':"";
+function row(p){ return `<div class="pl ${swimming(p)?"swimming":""}">${swimming(p)?POOL:""}<span>${cls(p)}${esc(p.name)}${badge(p)}</span>${dots(p)}</div>`; }
+function mins(ts){ const m=Math.floor((Date.now()-ts)/60000); return m<1?"gerade gestartet":`seit ${m} Min`; }
+
+function machinesHTML(){
+  if(!D.running) return `<div class="center"><div class="big">Gleich geht's los!</div><div class="sub">${D.players.length} Spieler angemeldet · ${D.M} Automaten</div></div>`;
+  const n=Math.max(D.M,D.machines.length); let h=`<div><h2>Automaten</h2><div class="grid">`;
+  for(let m=0;m<n;m++){
+    const g=D.machines[m];
+    if(!g){ const wait=D.drawMode!=="single"&&D.machines.some(x=>x&&x.started!==false); h+=`<div class="m free"><h3>🎯 Automat ${m+1}</h3><div class="big">${wait?"fertig ✓":"frei"}</div>${wait?'<div style="font-size:.8em">wartet auf die anderen Automaten</div>':""}</div>`; continue; }
+    h+=`<div class="m" style="${g.started===false?"border:2px dashed #f79009":""}"><h3><span>🎯 Automat ${m+1}</span><span class="sub">${g.started===false?'<span style="color:#fec84b;font-weight:700">ausgelost – gleich</span>':mins(g.since)}</span></h3>${g.ids.map(P).filter(Boolean).map(row).join("")}</div>`;
+  }
+  h+=`</div></div><div><h2>Warten auf Auslosung (${D.queue.length})</h2><div class="queue">${D.queue.map(P).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>p.id).map((qid,i)=>{const p=P(qid); return p?`<span class="qp ${swimming(p)?"swimming":""}">${swimming(p)?POOL:""}${esc(p.name)}${badge(p)}</span>`:"";}).join("")||'<span class="sub">Niemand wartet – alle spielen.</span>'}</div></div>`;
+  return h;
+}
+function rankRows(){
+  return [...D.players].sort((a,b)=>{ const pa=a.place||0,pb=b.place||0;
+    if(!pa&&!pb) return lives(b)-lives(a)||a.name.localeCompare(b.name); if(!pa) return -1; if(!pb) return 1; return pa-pb; });
+}
+function rankingHTML(compact){
+  const rows=rankRows();
+  return `<div style="min-height:0;display:flex;flex-direction:column"><h2>${D.finished?"Endstand":"Zwischenstand"}</h2><div class="rk" style="--cols:${!compact&&rows.length>14?2:1}"><table>${rows.map(p=>`<tr class="${p.place===1?"win":p.out?"out":""} ${swimming(p)?"swimming":""}">
+    <td class="pos">${swimming(p)?POOL:""}${p.place?p.place+".":"–"}</td><td>${cls(p)}${esc(p.name)}${badge(p)}</td>
+    <td style="text-align:right">${p.place===1?'<span class="tag win">🏆 Sieger</span>':p.out?'<span class="tag out">raus</span>':dots(p)}</td></tr>`).join("")}</table></div></div>`;
+}
+function qrHTML(){
+  return `<div class="qr"><div class="box">${join||""}</div><div><div class="big">📱 Turnier aufs Handy</div>
+    <ol><li>Mit dem WLAN verbinden</li><li>QR-Code mit der Kamera scannen</li><li>Eigenen Namen antippen</li></ol>
+    <div class="url">${esc(joinUrl)}</div></div></div>`;
+}
+function winnerHTML(){ const w=D.players.find(p=>p.place===1); return `<div class="winner"><div class="cup">🏆</div><div class="name">${esc(w?w.name:"")}</div><div class="sub" style="font-size:1.6em">gewinnt das Turnier!</div></div>`; }
+
+function show(v){ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v)); fit(); }
+function fit(){
+  // Schrift so weit verkleinern, dass alles auf den Bildschirm passt
+  const el=document.querySelector(".view.on"); if(!el) return;
+  const over=()=>[el,...el.querySelectorAll(".cols>div")].some(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2);
+  let f=100; el.style.fontSize="100%";
+  while(over() && f>40){ f-=5; el.style.fontSize=f+"%"; }
+}
+window.addEventListener("resize",fit);
+function current(){
+  if(scr.view!=="auto") return scr.view;
+  const seq=D&&D.running?["machines","ranking","machines","qr"]:["qr","ranking"];
+  return seq[autoIdx%seq.length];
+}
+function render(){
+  if(!D) return;
+  $("title").textContent=D.name||"Turnier";
+  $("sub").textContent=[D.host,D.mode+" "+D.out].filter(Boolean).join(" · ");
+  const act=D.players.filter(p=>p.k>0).length, busy=D.machines.filter(Boolean).length;
+  $("stats").innerHTML=`<span>im Spiel <b>${act}</b></span><span>Spiele <b>${D.games}</b></span>${D.running?`<span>Automaten <b>${busy} / ${D.M}</b></span>`:""}`;
+  document.documentElement.style.setProperty("--hh",$("hdr").offsetHeight+"px");
+  if(D.finished){ $("v-machines").innerHTML=winnerHTML(); $("v-ranking").innerHTML=rankingHTML(); $("v-split").innerHTML=`<div class="cols"><div>${winnerHTML()}</div><div>${rankingHTML(true)}</div></div>`; }
+  else{ $("v-machines").innerHTML=machinesHTML(); $("v-ranking").innerHTML=rankingHTML(); $("v-split").innerHTML=`<div class="cols"><div>${machinesHTML()}</div><div>${rankingHTML(true)}</div></div>`; }
+  $("v-qr").innerHTML=qrHTML();
+  show(current());
+  $("me").textContent=`${scr.name||"Bildschirm"} · Anzeige: ${({auto:"wechselnd",split:"Automaten + Rangliste",machines:"Automaten",ranking:"Rangliste",qr:"Handy-QR-Code"})[scr.view]||scr.view}`;
+  splash();
+}
+function splash(){
+  const n=D.log.length?D.log[D.log.length-1].n:0;
+  if(seenLog===null){ seenLog=n; return; }
+  if(n<=seenLog){ seenLog=n; return; }
+  const sw=D.log.filter(l=>l.n>seenLog&&l.swim).map(l=>P(l.loser)).filter(Boolean); seenLog=n;
+  if(!sw.length) return;
+  const el=document.createElement("div"); el.className="splash";
+  el.innerHTML=`<div class="splash-in"><div class="sw">🏊</div>${sw.map(p=>esc(p.name)).join(" &amp; ")}<small>${sw.length>1?"müssen":"muss"} schwimmen!</small></div>`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),4200);
+}
+setInterval(()=>{ if(scr.view==="auto"&&D){ autoIdx++; show(current()); } },20000);
+setInterval(()=>render(),30000);
+
+async function poll(){
+  try{
+    const r=await fetch("/api/screen?id="+id+"&t="+Date.now(),{cache:"no-store"});
+    const b=r.headers.get("X-KT-Build"); if(b){ if(window.__build && window.__build!==b){ location.reload(); return; } window.__build=b; }   // neue Programmversion → Seite neu laden
+    if(!r.ok) throw 0;
+    const d=await r.json(); $("offline").style.display="none";
+    const changed=JSON.stringify(d.screen)!==JSON.stringify(scr);
+    scr=d.screen;
+    if(d.joinUrl && d.joinUrl!==joinUrl){   // QR-Code: vom Programm geliefert oder (Online-Version) hier erzeugt
+      joinUrl=d.joinUrl;
+      if(d.join) join=d.join;
+      else if(window.qrcode){ const q=qrcode(0,"M"); q.addData(joinUrl); q.make(); join=q.createSvgTag({cellSize:6,margin:2,scalable:true}); }
+    }
+    if(changed) autoIdx=0;
+    if(d.state && (d.state.v!==lastV || changed)){ lastV=d.state.v; D=d.state; render(); }
+    else if(!d.state){ $("v-qr").innerHTML=`<div class="center"><div class="big">Verbunden ✓</div><div class="sub">Im Programm ist noch kein Turnier angelegt.</div></div>`; show("qr"); }
+  }catch(e){ $("offline").style.display="block"; }
+}
+poll(); setInterval(poll,2500);
+/* ---------- Vollbild ---------- */
+const de=document.documentElement;
+const canFs=!!(de.requestFullscreen||de.webkitRequestFullscreen) && (document.fullscreenEnabled!==false || document.webkitFullscreenEnabled);
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const isApp=()=>matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let skipHint=/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|AFT[A-Z]/.test(navigator.userAgent);   // Fernseher: kein Antipp-Hinweis
+function goFs(){
+  if(isFs()) return;
+  try{ const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:"hide"}); if(r&&r.catch) r.catch(()=>{}); }catch(e){}
+  try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{}); }catch(e){}
+}
+function fsState(){
+  const full=isFs()||isApp();
+  document.body.classList.toggle("isfs",full);
+  $("fs").style.display=full?"none":"";
+  $("tapfs").classList.toggle("on",!full && !skipHint);
+  setTimeout(fit,300);
+}
+if(!canFs){
+  // z. B. iPhone: kein Vollbild im Browser – Hinweis auf „Zum Home-Bildschirm“
+  $("tapT").textContent="Für Vollbild: Zum Home-Bildschirm";
+  $("tapS").innerHTML="Im Browser auf <b>Teilen</b> (□↑) → <b>Zum Home-Bildschirm</b> tippen und die Anzeige von dort öffnen – dann ohne Browserleisten.<br><br>Antippen zum Schließen.";
+}
+$("tapfs").addEventListener("click",()=>{ if(canFs) goFs(); else skipHint=true; $("tapfs").classList.remove("on"); });
+$("fs").onclick=()=>{ skipHint=false; if(canFs) goFs(); else $("tapfs").classList.add("on"); };
+document.addEventListener("fullscreenchange",fsState);
+document.addEventListener("webkitfullscreenchange",fsState);
+fsState();
+</script>
+</body>
+</html>

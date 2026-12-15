@@ -1,0 +1,84 @@
+{
+  "name": "kratzerturnier",
+  "productName": "Kratzerturnier",
+  "version": "2.1.1",
+  "description": "Verwaltung für Kratzerturniere im Dartsport",
+  "author": "Kratzerturnier",
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "bash prepare.sh && electron-builder --win nsis --x64",
+    "build:linux": "bash prepare.sh && electron-builder --linux AppImage deb --x64",
+    "build": "electron-builder --win nsis --x64 --linux AppImage deb --x64",
+    "build:mac": "bash prepare.sh && electron-builder --mac dmg --x64 --arm64"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "acorn": "^8.19.0",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.kratzerturnier",
+    "productName": "Kratzerturnier",
+    "copyright": "© Ralf Osen – kratzerturnier.de",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "tv.js",
+      "app/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "extraResources": [{ "from": "vendor/win32-x64/cloudflared.exe", "to": "cloudflared.exe" }, { "from": "LIZENZEN.txt", "to": "LIZENZEN.txt" }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kratzerturnier",
+      "installerLanguages": [
+        "de_DE"
+      ],
+      "language": "1031",
+      "artifactName": "Kratzerturnier-Setup-${version}.exe"
+    },
+    "linux": {
+      "extraResources": [{ "from": "vendor/linux-x64/cloudflared", "to": "cloudflared" }, { "from": "LIZENZEN.txt", "to": "LIZENZEN.txt" }],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "synopsis": "Kratzerturnier-Verwaltung (Darts)",
+      "maintainer": "Kratzerturnier <kratzerturnier@localhost>",
+      "artifactName": "Kratzerturnier-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "artifactName": "kratzerturnier_${version}_amd64.deb",
+      "compression": "gz"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.sports",
+      "identity": "-",
+      "extraResources": [{ "from": "vendor/darwin-${arch}/cloudflared", "to": "cloudflared" }, { "from": "LIZENZEN.txt", "to": "LIZENZEN.txt" }],
+      "minimumSystemVersion": "12.0",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "artifactName": "Kratzerturnier-${version}-Mac-${arch}.dmg"
+    }
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "ws": "8.23.1"
+  },
+  "homepage": "https://kratzerturnier.de"
+}

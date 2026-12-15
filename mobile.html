@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c62828">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kratzerturnier</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1d2129;--muted:#667085;--line:#e3e6eb;--accent:#c62828;--accent-soft:#fdecea;--ok:#2e7d32;--ok-soft:#e8f5e9;--chip:#eef1f5;--blue:#1d4ed8;--blue-soft:#dbeafe}
+@media (prefers-color-scheme: dark){:root{--bg:#15171b;--card:#1f2228;--text:#e8eaed;--muted:#9aa3af;--line:#2f333b;--accent:#ef5350;--accent-soft:#3a2224;--ok:#66bb6a;--ok-soft:#1f3322;--chip:#2a2e35;--blue:#93c5fd;--blue-soft:#1e3a8a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{background:var(--accent);color:#fff;padding:14px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top));position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header .sub{font-size:13px;opacity:.85}
+main{padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:26px;font-weight:800;line-height:1.2}
+.muted{color:var(--muted)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px 12px;font-family:inherit;font-weight:600;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:22px}
+.tabs button.on{color:var(--accent)}
+.view{display:none}.view.on{display:block}
+.status{border-radius:16px;padding:18px;text-align:center}
+.status.play{background:var(--accent);color:#fff;animation:pulse 1.6s ease-in-out infinite}
+.status.wait{background:var(--chip)}
+.status.swim{background:linear-gradient(180deg,#38bdf8,#1d4ed8);color:#fff}
+.status.out{background:var(--accent-soft);color:var(--accent)}
+.status.win{background:var(--ok-soft);color:var(--ok)}
+.status .ico{font-size:52px;line-height:1}
+.status .machine{font-size:46px;font-weight:900;line-height:1}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}50%{box-shadow:0 0 0 12px rgba(198,40,40,0)}}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.me{font-weight:800}
+.kr{display:inline-flex;gap:3px;align-items:center}
+.kr i{width:11px;height:11px;border-radius:50%;background:var(--accent);display:inline-block}
+.kr i.lost{background:var(--line)} .kr i.sw{background:#2563eb} .kr i.sw.lost{background:var(--line)}
+.cls{display:inline-block;min-width:20px;text-align:center;padding:0 5px;border-radius:6px;font-weight:700;font-size:12px;background:var(--chip)}
+.cls-A{background:#fde2e1;color:#b42318}.cls-B{background:#fef0c7;color:#b54708}.cls-C{background:#dcfae6;color:#067647}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--chip);font-size:12px}
+.tag.swim{background:var(--blue-soft);color:var(--blue)} .tag.out{background:var(--accent-soft);color:var(--accent)} .tag.win{background:var(--ok-soft);color:var(--ok)}
+@keyframes water{0%{background-position:0 0}100%{background-position:200px 0}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+.swimming{background-image:repeating-linear-gradient(100deg,rgba(37,99,235,.10) 0 18px,rgba(56,189,248,.22) 18px 36px,rgba(37,99,235,.10) 36px 50px);background-size:200px 100%;animation:water 3s linear infinite;border-radius:8px}
+.bob{display:inline-block;animation:bob 1.4s ease-in-out infinite}
+.status.swim{background-image:repeating-linear-gradient(100deg,#2563eb 0 18px,#38bdf8 18px 36px,#2563eb 36px 50px);background-size:200px 100%;animation:water 3s linear infinite}
+table{width:100%;border-collapse:collapse} td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px} tr:last-child td{border-bottom:0}
+input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.names button{display:block;width:100%;text-align:left;font-family:inherit;font-weight:600;font-size:17px;padding:14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.btn{font-family:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:10px}
+.offline{background:#b26a00;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mach{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.mach h3{margin:0 0 6px;font-size:15px}
+.mach.free{border-style:dashed;border-color:var(--ok);color:var(--ok)}
+.mach.mine{border:2px solid var(--accent)}
+.mach .n{font-size:14px;padding:2px 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">🎯 Kratzerturnier</h1><div class="sub" id="sub">verbinde …</div></header>
+<div class="offline" id="offline">Keine Verbindung zum Turnier-Rechner – gleiches WLAN? Versuche es weiter …</div>
+<main>
+  <section class="view on" id="v-me"></section>
+  <section class="view" id="v-board"></section>
+  <section class="view" id="v-rank"></section>
+</main>
+<nav class="tabs">
+  <button data-v="me" class="on"><span>🙋</span>Mein Spiel</button>
+  <button data-v="board"><span>🎯</span>Automaten</button>
+  <button data-v="rank"><span>🏆</span>Rangliste</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D=null, lastV=0, me=+(localStorage.getItem("kt-me")||0)||null, lastState="", filter="";
+const hp=location.hash.match(/p=(\d+)/); if(hp){ me=+hp[1]; localStorage.setItem("kt-me",me); history.replaceState(null,"",location.pathname); }
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  window.scrollTo(0,0);
+});
+const P=id=>D&&D.players.find(p=>p.id===id);
+function dots(p){
+  if(p.swim){ return `<span class="kr">${Array.from({length:p.start},()=>'<i class="lost"></i>').join("")}<span class="bob">🏊</span>${Array.from({length:p.swimStart||1},(_,i)=>`<i class="sw ${i<p.k?"":"lost"}"></i>`).join("")}</span>`; }
+  return `<span class="kr">${Array.from({length:p.start},(_,i)=>`<i class="${i<p.k?"":"lost"}"></i>`).join("")}</span>`;
+}
+const lives=p=>p.k+(p.swim?0:D.swimK);
+const cls=p=>`<span class="cls cls-${p.cls}">${p.cls}</span>`;
+function where(id){
+  for(let m=0;m<D.machines.length;m++){ const g=D.machines[m]; if(g&&g.ids.includes(id)) return {m}; }
+  const q=D.queue.indexOf(id); return q>=0?{q}:null;
+}
+function rows(){
+  return [...D.players].sort((a,b)=>{ const pa=a.place||0,pb=b.place||0;
+    if(!pa&&!pb) return lives(b)-lives(a)||a.name.localeCompare(b.name); if(!pa) return -1; if(!pb) return 1; return pa-pb; });
+}
+
+/* ---------- Mein Spiel ---------- */
+function renderMe(){
+  const el=$("v-me"), p=me&&P(me);
+  if(!p){
+    const list=[...D.players].filter(x=>!filter||x.name.toLowerCase().includes(filter)).sort((a,b)=>a.name.localeCompare(b.name));
+    el.innerHTML=`<div class="card"><div class="big">Wer bist du?</div><p class="muted">Tippe auf deinen Namen. Dann siehst du hier immer, ob und wo du spielen musst.</p>
+      <input id="q" type="search" placeholder="🔍 Namen suchen" value="${esc(filter)}">
+      <div class="names">${list.map(x=>`<button data-id="${x.id}">${cls(x)} ${esc(x.name)}</button>`).join("")||'<p class="muted">Kein Name gefunden.</p>'}</div></div>`;
+    const q=$("q"); q.oninput=()=>{ filter=q.value.trim().toLowerCase(); renderMe(); const n=$("q"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); };
+    el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ me=+b.dataset.id; localStorage.setItem("kt-me",me); unlockAudio(); lastState=""; renderAll(); });
+    return;
+  }
+  const w=D.running?where(p.id):null;
+  let st, html;
+  if(p.place===1){ st="win"; html=`<div class="ico">🏆</div><div class="big">Glückwunsch!</div><div>Du hast das Turnier gewonnen!</div>`; }
+  else if(p.out){ st="out"; html=`<div class="ico">🎯</div><div class="big">Ausgeschieden</div><div>Platz ${p.place||"–"} · Danke fürs Mitspielen!</div>`; }
+  else if(!D.running){ st="wait"; html=`<div class="ico">⏳</div><div class="big">Gleich geht's los</div><div class="muted">Das Turnier ist noch nicht gestartet.</div>`; }
+  else if(w&&w.m!==undefined){
+    const g=D.machines[w.m], others=g.ids.filter(id=>id!==p.id).map(P).filter(Boolean);
+    st="play"; html=`<div>${g.started===false?"Ausgelost! Bitte geh zu":"Du spielst JETZT an"}</div><div class="machine">Automat ${w.m+1}</div>${g.started===false?'<div style="margin-top:4px;opacity:.9">Das Spiel startet gleich</div>':""}
+      <div style="margin-top:8px">mit ${others.map(o=>`<b>${esc(o.name)}</b>`).join(", ")}</div>
+      ${p.swim?'<div style="margin-top:6px">🏊 Achtung: du schwimmst!</div>':""}`;
+  }else if(w&&w.q!==undefined){
+    const busy=D.machines.filter(Boolean).length;
+    const freeSoon=D.drawMode==="single"?"Sobald ein Automat frei wird, wird unter allen freien Spielern neu ausgelost.":`Neu ausgelost wird, sobald alle Automaten fertig sind${busy?` (noch ${busy} ${busy===1?"Spiel läuft":"Spiele laufen"})`:""}.`;
+    st=p.swim?"swim":"wait"; html=`<div class="ico">${p.swim?'<span class="bob">🏊</span>':"⏳"}</div><div class="big">Du wartest</div>
+      <div>Du bist bei der nächsten Auslosung dabei</div><div class="muted" style="${p.swim?"color:#fff":""}">${freeSoon}</div>
+      ${p.swim?'<div style="margin-top:6px;font-weight:700">Du schwimmst – letzter Kratzer!</div>':""}`;
+  }else{ st="wait"; html=`<div class="ico">⏳</div><div class="big">Bitte warten</div>`; }
+  const key=st+(w&&w.m!==undefined?w.m+"-"+D.machines[w.m].started:"");
+  if(lastState && key!==lastState && st==="play") alertMe(w.m+1);
+  lastState=key;
+  const recent=D.log.filter(l=>l.ids.includes(p.id)).slice(-5).reverse();
+  el.innerHTML=`<div class="status ${st}">${html}</div>
+    <div class="card" style="margin-top:12px"><div class="pl ${p.swim&&p.k>0?"swimming":""}"><span class="me">${cls(p)} ${esc(p.name)}</span>${dots(p)}</div>
+      <div class="muted" style="font-size:13px;margin-top:6px">${p.out?"":`noch ${p.k} ${p.swim?"Schwimm-":""}Kratzer${!p.swim&&D.swimK?` + ${D.swimK} zum Schwimmen`:""}`}</div></div>
+    ${recent.length?`<div class="card"><b>Deine letzten Spiele</b>${recent.map(l=>`<div class="pl"><span>Automat ${l.m}</span><span>${l.loser===p.id?(l.out?'<span class="tag out">raus</span>':l.swim?'<span class="tag swim">🏊 schwimmen</span>':'<span class="tag out">Kratzer</span>'):'<span class="tag win">gut gespielt</span>'}</span></div>`).join("")}</div>`:""}
+    <p style="text-align:center"><button class="btn" id="logout">Nicht ${esc(p.name)}? Anderen Namen wählen</button></p>`;
+  $("logout").onclick=()=>{ me=null; localStorage.removeItem("kt-me"); lastState=""; renderAll(); };
+}
+
+/* ---------- Automaten ---------- */
+function renderBoard(){
+  const el=$("v-board");
+  if(!D.running){ el.innerHTML=`<div class="card muted">Das Turnier ist noch nicht gestartet.</div>`; return; }
+  const n=Math.max(D.M,D.machines.length); let h=`<div class="mgrid">`;
+  for(let m=0;m<n;m++){
+    const g=D.machines[m];
+    if(!g){ h+=`<div class="mach free"><h3>🎯 Automat ${m+1}</h3><div>frei</div></div>`; continue; }
+    h+=`<div class="mach ${g.ids.includes(me)?"mine":""}"><h3>🎯 Automat ${m+1}</h3>${g.ids.map(id=>{const p=P(id);return p?`<div class="n ${p.swim?"swimming":""} ${id===me?"me":""}">${esc(p.name)}${p.swim?' <span class="bob">🏊</span>':""}</div>`:"";}).join("")}</div>`;
+  }
+  h+=`</div><div class="card" style="margin-top:12px"><b>Warten auf Auslosung (${D.queue.length})</b>
+    ${D.queue.map(P).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>p.id).map((id,i)=>{const p=P(id);return p?`<div class="pl ${p.swim?"swimming":""}"><span class="${id===me?"me":""}">${esc(p.name)}${p.swim?' <span class="bob">🏊</span>':""}</span></div>`:"";}).join("")||'<div class="muted">niemand wartet</div>'}</div>`;
+  if(D.log.length) h+=`<div class="card"><b>Zuletzt</b>${[...D.log].reverse().slice(0,6).map(l=>`<div class="pl"><span>A${l.m}: ${esc(P(l.loser)?.name||"?")}</span><span>${l.out?'<span class="tag out">raus</span>':l.swim?'<span class="tag swim">🏊 schwimmt</span>':"Kratzer"}</span></div>`).join("")}</div>`;
+  el.innerHTML=h;
+}
+
+/* ---------- Rangliste ---------- */
+function renderRank(){
+  $("v-rank").innerHTML=`<div class="card"><b>${D.finished?"Endstand":"Zwischenstand"}</b><table>${rows().map(p=>`<tr class="${p.swim&&p.k>0?"swimming":""}">
+    <td style="width:36px;font-weight:800">${p.place?p.place+".":"–"}</td><td class="${p.id===me?"me":""}">${cls(p)} ${esc(p.name)}${p.swim&&p.k>0?' <span class="bob">🏊</span>':""}</td>
+    <td style="text-align:right">${p.place===1?'<span class="tag win">Sieger</span>':p.out?'<span class="tag out">raus</span>':dots(p)}</td></tr>`).join("")}</table></div>`;
+}
+
+function renderAll(){
+  if(!D) return;
+  $("title").textContent="🎯 "+D.name;
+  const act=D.players.filter(p=>p.k>0).length;
+  $("sub").textContent=D.finished?"Turnier beendet":D.running?`${act} im Spiel · ${D.games} Spiele gespielt`:`${D.players.length} Spieler angemeldet`;
+  renderMe(); renderBoard(); renderRank();
+}
+
+/* ---------- Benachrichtigung ---------- */
+let ac=null;
+function unlockAudio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
+document.addEventListener("click",unlockAudio,{once:true});
+function alertMe(m){
+  try{ navigator.vibrate&&navigator.vibrate([300,150,300,150,600]); }catch(e){}
+  try{ if(ac){ [0,0.25,0.5].forEach(t=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=880; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(.3,ac.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.2); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.2); }); } }catch(e){}
+  document.title=`▶ Automat ${m}!`; setTimeout(()=>document.title="Kratzerturnier",8000);
+  document.querySelector('.tabs button[data-v="me"]').click();
+}
+
+/* ---------- Daten holen ---------- */
+async function poll(){
+  try{
+    const r=await fetch("/api/state?t="+Date.now(),{cache:"no-store"});
+    const b=r.headers.get("X-KT-Build"); if(b){ if(window.__build && window.__build!==b){ location.reload(); return; } window.__build=b; }   // neue Programmversion → Seite neu laden
+    if(!r.ok) throw 0;
+    const d=await r.json(); $("offline").style.display="none";
+    if(d && d.v!==lastV){ lastV=d.v; D=d; if(document.activeElement&&document.activeElement.id==="q") { /* beim Tippen nicht stören */ renderBoard(); renderRank(); } else renderAll(); }
+    if(!d) $("sub").textContent="Turnier-Programm ist geöffnet, aber noch kein Turnier geladen.";
+  }catch(e){ $("offline").style.display="block"; }
+}
+poll(); setInterval(poll,2500);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) poll(); });
+</script>
+</body>
+</html>

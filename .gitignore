@@ -1,0 +1,6 @@
+node_modules/
+dist/
+electron/vendor/
+electron/app/
+.DS_Store
+*.json.bak
